@@ -1,6 +1,8 @@
 <?php
+$local = require_once __DIR__ . '/db_local.php';
 
 return [
+    // TODO: В реальном проекте выносится в db_local.php
     'class' => 'yii\db\Connection',
     'dsn' => 'mysql:host=localhost;dbname=library_db',
     'username' => 'root',
