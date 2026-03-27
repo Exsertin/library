@@ -36,3 +36,6 @@ tests/_support/_generated
 /.vagrant
 
 web/uploads
+
+config/db_local.php
+config/params_local.php
