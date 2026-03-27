@@ -168,7 +168,17 @@ class BookController extends Controller
                 $this->createFile($model);
             }
 
-            return $model->save(false);
+            $transaction = \Yii::$app->db->beginTransaction();
+
+            try {
+                $model->save(false);
+                $transaction->commit();
+            } catch (\Exception $e) {
+                $transaction->rollBack();
+                throw $e;
+            }
+
+            return true;
         }
 
         return false;
