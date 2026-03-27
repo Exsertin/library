@@ -16,6 +16,9 @@ use Yii;
  */
 class Author extends \yii\db\ActiveRecord
 {
+    /** @var int for report */
+    public $books_count;
+
     /**
      * {@inheritdoc}
      */
