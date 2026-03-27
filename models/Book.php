@@ -4,6 +4,8 @@ namespace app\models;
 
 use Yii;
 use yii\behaviors\TimestampBehavior;
+use yii\helpers\ArrayHelper;
+use yii\web\UploadedFile;
 
 /**
  * This is the model class for table "{{%book}}".
@@ -22,6 +24,12 @@ use yii\behaviors\TimestampBehavior;
  */
 class Book extends \yii\db\ActiveRecord
 {
+    /** @var UploadedFile */
+    public $imageFile;
+
+    /** @var array */
+    public $authorIds = [];
+
     /**
      * {@inheritdoc}
      */
@@ -44,12 +52,20 @@ class Book extends \yii\db\ActiveRecord
     {
         return [
             [['description', 'image'], 'default', 'value' => null],
-            [['title', 'year', 'isbn', 'created_at', 'updated_at'], 'required'],
-            [['year', 'created_at', 'updated_at'], 'integer'],
+            [['title', 'year', 'isbn'], 'required'],
+            [['year'], 'integer', 'min' => 1000, 'max' => date('Y')],
             [['description'], 'string'],
             [['title', 'image'], 'string', 'max' => 255],
             [['isbn'], 'string', 'max' => 32],
             [['isbn'], 'unique'],
+            [['authorIds'], 'safe'],
+            [
+                ['imageFile'],
+                'file',
+                'skipOnEmpty' => true,
+                'extensions' => 'png, jpg, jpeg',
+                'maxSize' => 5 * 1024 * 1024
+            ],
         ];
     }
 
@@ -90,4 +106,52 @@ class Book extends \yii\db\ActiveRecord
         return $this->hasMany(BookAuthor::class, ['book_id' => 'id']);
     }
 
+
+    public function afterDelete()
+    {
+        parent::afterDelete();
+
+        if ($this->image && file_exists($this->image)) {
+            unlink($this->image);
+        }
+    }
+
+    public function beforeSave($insert)
+    {
+        if (!parent::beforeSave($insert)) {
+            return false;
+        }
+
+        if (!$insert && $this->isAttributeChanged('image')) {
+            $oldImage = $this->getOldAttribute('image');
+
+            if ($oldImage && file_exists($oldImage)) {
+                unlink($oldImage);
+            }
+        }
+
+        return true;
+    }
+
+    public function afterSave($insert, $changedAttributes)
+    {
+        parent::afterSave($insert, $changedAttributes);
+
+        if (!empty($this->authorIds)) {
+            $this->unlinkAll('authors', true);
+
+            foreach ($this->authorIds as $authorId) {
+                $author = Author::findOne($authorId);
+
+                if ($author) {
+                    $this->link('authors', $author);
+                }
+            }
+        }
+    }
+
+    function getAuthorNames(): array
+    {
+        return ArrayHelper::getColumn($this->authors, 'full_name');
+    }
 }
