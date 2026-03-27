@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\DetailView;
+use \yii\widgets\Pjax;
 
 /** @var yii\web\View $this */
 /** @var app\models\Author $model */
@@ -26,6 +27,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 'method' => 'post',
             ],
         ]) ?>
+
     </p>
 
     <?php endif; ?>
@@ -37,5 +39,14 @@ $this->params['breadcrumbs'][] = $this->title;
             'full_name',
         ],
     ]) ?>
+
+    <div class="subscribe-section">
+        <?php Pjax::begin([
+                'id' => 'subscribe-pjax',
+                'enablePushState' => false,
+        ]); ?>
+        <?= $this->render('_subscribe_form', ['subscribeModel' => $subscribeModel]) ?>
+        <?php Pjax::end(); ?>
+    </div>
 
 </div>

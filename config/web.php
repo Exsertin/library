@@ -2,6 +2,7 @@
 
 $params = require __DIR__ . '/params.php';
 $db = require __DIR__ . '/db.php';
+$container = require __DIR__ . '/container.php';
 
 $config = [
     'id' => 'basic',
@@ -48,8 +49,15 @@ $config = [
             'rules' => [
             ],
         ],
+        'subscriptionService' => [
+            'class' => app\services\SubscriptionService::class,
+        ],
+        'smsService' => [
+            'class' => app\services\SmsService::class,
+        ],
     ],
     'params' => $params,
+    'container' => $container
 ];
 
 if (YII_ENV_DEV) {

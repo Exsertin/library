@@ -1,7 +1,4 @@
 <?php
+$local = require_once __DIR__ . '/params_local.php';
 
-return [
-    'adminEmail' => 'admin@example.com',
-    'senderEmail' => 'noreply@example.com',
-    'senderName' => 'Example.com mailer',
-];
+return $local + [];

@@ -3,11 +3,13 @@
 namespace app\controllers;
 
 use app\models\Author;
+use app\models\Subscription;
 use yii\data\ActiveDataProvider;
 use yii\filters\AccessControl;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use Yii;
 
 /**
  * AuthorController implements the CRUD actions for Author model.
@@ -63,8 +65,12 @@ class AuthorController extends Controller
      */
     public function actionView($id)
     {
+        $subscribeModel = new Subscription();
+        $subscribeModel->author_id = $id;
+
         return $this->render('view', [
             'model' => $this->findModel($id),
+            'subscribeModel' => $subscribeModel,
         ]);
     }
 
@@ -122,6 +128,24 @@ class AuthorController extends Controller
         $this->findModel($id)->delete();
 
         return $this->redirect(['index']);
+    }
+
+    public function actionSubscribe()
+    {
+        $model = new Subscription();
+
+        if ($model->load(Yii::$app->request->post()) && $model->save()) {
+            Yii::$app->session->setFlash('success', Yii::t('app', 'You have successfully subscribed!'));
+            $model = new Subscription(['author_id' => $model->author_id]);
+        }
+
+        if (Yii::$app->request->isPjax) {
+            return $this->renderAjax('_subscribe_form', [
+                'subscribeModel' => $model,
+            ]);
+        }
+
+        return $this->redirect(['view', 'id' => $model->author_id]);
     }
 
     /**

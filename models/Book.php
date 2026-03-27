@@ -148,10 +148,19 @@ class Book extends \yii\db\ActiveRecord
                 }
             }
         }
+
+        if ($insert) {
+            $this->notifySubscribers();
+        }
     }
 
     function getAuthorNames(): array
     {
         return ArrayHelper::getColumn($this->authors, 'full_name');
+    }
+
+    private function notifySubscribers() {
+        // TODO: You need to put it in the background task
+        Yii::$app->subscriptionService->notify($this);
     }
 }

@@ -3,6 +3,7 @@
 namespace app\models;
 
 use Yii;
+use yii\behaviors\TimestampBehavior;
 
 /**
  * This is the model class for table "{{%subscription}}".
@@ -33,7 +34,20 @@ class Subscription extends \yii\db\ActiveRecord
             [['author_id'], 'integer'],
             [['phone'], 'string', 'max' => 20],
             [['author_id'], 'exist', 'skipOnError' => true, 'targetClass' => Author::class, 'targetAttribute' => ['author_id' => 'id']],
+            ['phone', 'validateUniqueSubscription'],
         ];
+    }
+
+    public function validateUniqueSubscription($attribute)
+    {
+        $exists = Subscription::find()->where([
+            'author_id' => $this->author_id,
+            'phone' => $this->phone
+        ])->exists();
+
+        if ($exists) {
+            $this->addError($attribute, Yii::t('app', 'You have already subscribed to this author'));
+        }
     }
 
     /**
@@ -45,6 +59,17 @@ class Subscription extends \yii\db\ActiveRecord
             'id' => Yii::t('app', 'ID'),
             'author_id' => Yii::t('app', 'Author ID'),
             'phone' => Yii::t('app', 'Phone'),
+            'created_at' => Yii::t('app', 'Created At'),
+        ];
+    }
+
+    public function behaviors()
+    {
+        return [
+            [
+                'class' => TimestampBehavior::class,
+                'updatedAtAttribute' => false,
+            ]
         ];
     }
 
