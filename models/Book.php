@@ -161,6 +161,7 @@ class Book extends \yii\db\ActiveRecord
 
     private function notifySubscribers() {
         // TODO: You need to put it in the background task
+        // FixMe: Use yii2-queue
         Yii::$app->subscriptionService->notify($this);
     }
 }

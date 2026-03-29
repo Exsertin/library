@@ -5,10 +5,14 @@ namespace app\services;
 use app\models\Book;
 use app\models\Subscription;
 
-class SubscriptionService {
-    private SmsService $smsService;
+interface ISubscriptionService {
+    function notify(Book $book): void;
+}
 
-    public function __construct(SmsService $smsService) {
+class SubscriptionService implements ISubscriptionService{
+    private ISmsService $smsService;
+
+    public function __construct(ISmsService $smsService) {
         $this->smsService = $smsService;
     }
 
