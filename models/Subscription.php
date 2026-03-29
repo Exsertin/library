@@ -38,7 +38,7 @@ class Subscription extends \yii\db\ActiveRecord
         ];
     }
 
-    public function validateUniqueSubscription($attribute)
+    public function validateUniqueSubscription(string $attribute): void
     {
         $exists = Subscription::find()->where([
             'author_id' => $this->author_id,

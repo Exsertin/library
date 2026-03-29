@@ -137,7 +137,7 @@ class BookController extends Controller
      * @return Book the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
-    protected function findModel($id)
+    protected function findModel(int $id): Book
     {
         if (($model = Book::findOne(['id' => $id])) !== null) {
             return $model;

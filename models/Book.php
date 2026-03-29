@@ -24,11 +24,11 @@ use yii\web\UploadedFile;
  */
 class Book extends \yii\db\ActiveRecord
 {
-    /** @var UploadedFile */
+    /** @var ?UploadedFile */
     public $imageFile;
 
     /** @var array */
-    public $authorIds = [];
+    public array $authorIds = [];
 
     /**
      * {@inheritdoc}
@@ -51,7 +51,7 @@ class Book extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['description', 'image'], 'default', 'value' => null],
+            [['description', 'image', 'imageFile'], 'default', 'value' => null],
             [['title', 'year', 'isbn'], 'required'],
             [['year'], 'integer', 'min' => 1000, 'max' => date('Y')],
             [['description'], 'string'],

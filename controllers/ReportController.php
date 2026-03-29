@@ -7,7 +7,7 @@ use yii\web\Controller;
 
 class ReportController extends Controller
 {
-    public function actionTopAuthors($year) {
+    public function actionTopAuthors(string $year) {
         $authors = Author::find()
             ->select(['a.*','COUNT(*) as books_count'])
             ->alias('a')
